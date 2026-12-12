@@ -1,0 +1,45 @@
+<!-- 深色主题配色。切换主题时由 ThemeManager 替换整个字典。 -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 背景层次 -->
+    <SolidColorBrush x:Key="BgBrush" Color="#17191C"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#1F2226"/>
+    <SolidColorBrush x:Key="PanelAltBrush" Color="#23272C"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#2E3237"/>
+
+    <!-- 卡片层次：微渐变 + 亮边 + 顶部高光（借鉴 Basalt 的立体质感） -->
+    <SolidColorBrush x:Key="CardTopBrush" Color="#252A30"/>
+    <SolidColorBrush x:Key="CardBottomBrush" Color="#1C1F23"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#3A4047"/>
+    <SolidColorBrush x:Key="CardHighlightBrush" Color="#1FFFFFFF"/>
+    <SolidColorBrush x:Key="PanelTopBrush" Color="#22262B"/>
+
+    <!-- 文本 -->
+    <SolidColorBrush x:Key="TextBrush" Color="#EBEEF2"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#91979E"/>
+    <SolidColorBrush x:Key="FaintBrush" Color="#6F767D"/>
+
+    <!-- 强调与语义色 -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#E6A046"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#1A1408"/>
+    <!-- 控件悬停/按下：悬停轻微提亮 + 强调描边；按下整体"沉下去"（变暗 + 内容下沉） -->
+    <SolidColorBrush x:Key="HoverBrush" Color="#2C323A"/>
+    <SolidColorBrush x:Key="PressedBrush" Color="#101317"/>
+    <SolidColorBrush x:Key="GreenBrush" Color="#4CC878"/>
+    <SolidColorBrush x:Key="GreenTextBrush" Color="#7FD8A0"/>
+    <SolidColorBrush x:Key="RedBrush" Color="#E05A5A"/>
+    <SolidColorBrush x:Key="WarnTextBrush" Color="#E0B25E"/>
+    <SolidColorBrush x:Key="RedTextBrush" Color="#F08A8A"/>
+    <SolidColorBrush x:Key="BlueBrush" Color="#5B9BD5"/>
+
+    <!-- 滚动条（与主题色相配合的细窄样式） -->
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#3A3F46"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#4C525A"/>
+    <SolidColorBrush x:Key="ScrollTrackBrush" Color="#1B1E22"/>
+    <SolidColorBrush x:Key="ScrollArrowBrush" Color="#6F767D"/>
+
+    <!-- 窗口标题栏 -->
+    <SolidColorBrush x:Key="TitleBarBrush" Color="#1F2226"/>
+
+</ResourceDictionary>

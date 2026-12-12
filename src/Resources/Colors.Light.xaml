@@ -1,0 +1,45 @@
+<!-- 浅色主题配色。切换主题时由 ThemeManager 替换整个字典。 -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 背景层次 -->
+    <SolidColorBrush x:Key="BgBrush" Color="#F4F5F7"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="PanelAltBrush" Color="#EEF0F3"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#D6DADF"/>
+
+    <!-- 卡片层次：微渐变 + 亮边 + 顶部高光 -->
+    <SolidColorBrush x:Key="CardTopBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="CardBottomBrush" Color="#F7F8FA"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#E1E5EA"/>
+    <SolidColorBrush x:Key="CardHighlightBrush" Color="#B0FFFFFF"/>
+    <SolidColorBrush x:Key="PanelTopBrush" Color="#FFFFFF"/>
+
+    <!-- 文本 -->
+    <SolidColorBrush x:Key="TextBrush" Color="#1B1F24"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#5C646D"/>
+    <SolidColorBrush x:Key="FaintBrush" Color="#8B939B"/>
+
+    <!-- 强调与语义色 -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#C8832A"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFF"/>
+    <!-- 控件悬停/按下：悬停轻微加深 + 强调描边；按下整体"沉下去"（变暗 + 内容下沉） -->
+    <SolidColorBrush x:Key="HoverBrush" Color="#EAEDEF"/>
+    <SolidColorBrush x:Key="PressedBrush" Color="#D9DDE2"/>
+    <SolidColorBrush x:Key="GreenBrush" Color="#2E9E5B"/>
+    <SolidColorBrush x:Key="GreenTextBrush" Color="#227A45"/>
+    <SolidColorBrush x:Key="RedBrush" Color="#C63C3C"/>
+    <SolidColorBrush x:Key="WarnTextBrush" Color="#8A5A00"/>
+    <SolidColorBrush x:Key="RedTextBrush" Color="#A62D2D"/>
+    <SolidColorBrush x:Key="BlueBrush" Color="#2F6FA8"/>
+
+    <!-- 滚动条 -->
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#C3C8CE"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#A9B0B8"/>
+    <SolidColorBrush x:Key="ScrollTrackBrush" Color="#E4E7EA"/>
+    <SolidColorBrush x:Key="ScrollArrowBrush" Color="#6E767E"/>
+
+    <!-- 窗口标题栏 -->
+    <SolidColorBrush x:Key="TitleBarBrush" Color="#FFFFFF"/>
+
+</ResourceDictionary>

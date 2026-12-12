@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- 应用图标：同时用于 exe、窗口标题栏与系统托盘 -->
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+    <RootNamespace>LlamaManager</RootNamespace>
+    <AssemblyName>LlamaManager</AssemblyName>
+    <Product>llama-manager</Product>
+    <AssemblyTitle>llama-manager</AssemblyTitle>
+    <Description>llama-manager - 本地大模型与 Agent 运维面板</Description>
+    <Company>SnarkyGhost</Company>
+    <Authors>SnarkyGhost</Authors>
+    <Copyright>Copyright (c) 2026 SnarkyGhost. MIT License.</Copyright>
+    <Version>1.0.0</Version>
+    <NeutralLanguage>zh-Hans</NeutralLanguage>
+
+    <!-- 编译产物直接输出到项目根目录（仓库根 = 程序根目录），
+         config\、models\、deps\ 等都在同一层级，配置中的模型路径按相对路径保存。
+         注意：只改 OutputPath，不改 BaseIntermediateOutputPath，
+         否则 MSBuild 的增量判断会错乱，导致源码改了却不重新编译。 -->
+    <OutputPath>$(MSBuildThisFileDirectory)..\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+
+    <!-- 自包含发布输出到独立目录，避免数百个运行时 DLL 铺满程序根目录 -->
+    <PublishDir>$(MSBuildThisFileDirectory)..\release\publish\</PublishDir>
+  </PropertyGroup>
+
+  <!-- 构建后同步 runtime\ 目录中的说明文件 -->
+  <!-- 图标作为 WPF 资源，供窗口与托盘按 URI 引用 -->
+  <ItemGroup>
+    <Resource Include="Resources\app.ico" />
+    <InternalsVisibleTo Include="LlamaManager.UiTest" />
+  </ItemGroup>
+
+  <Target Name="CopyRuntimeResources" AfterTargets="Build">
+    <ItemGroup>
+      <RuntimeResource Include="$(MSBuildThisFileDirectory)..\runtime\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(RuntimeResource)"
+          DestinationFiles="@(RuntimeResource->'$(OutputPath)runtime\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'@(RuntimeResource)' != ''" />
+  </Target>
+
+</Project>

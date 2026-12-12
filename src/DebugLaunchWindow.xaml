@@ -1,0 +1,70 @@
+<Window x:Class="LlamaManager.DebugLaunchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="调试模式" Height="660" Width="1180"
+        WindowStartupLocation="CenterOwner"
+        Closing="Window_Closing"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource TextBrush}">
+    <Grid Margin="18,16,18,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ==================== 左半：路径 + 参数文本 ==================== -->
+        <Grid Margin="0,0,6,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel>
+                <TextBlock Text="llama-server.exe 路径" Style="{StaticResource Label}"/>
+                <TextBox x:Name="LlamaPathBox" Style="{StaticResource Input}"/>
+            </StackPanel>
+
+            <DockPanel Grid.Row="1" Margin="0,14,0,0">
+                <TextBlock DockPanel.Dock="Top" Text="启动参数（可多行编辑，空白分隔，含空格的路径用双引号）"
+                           Style="{StaticResource Label}"/>
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource CardSub}" TextWrapping="Wrap"
+                           Margin="0,8,0,0" Text="调试启动的 llama-server 是临时进程：本窗口关闭即结束，参数与日志都不写入 config，也不落盘。"/>
+                <TextBox x:Name="ArgsBox" Style="{StaticResource Input}"
+                         FontFamily="Consolas" FontSize="12"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         AcceptsReturn="True" AcceptsTab="True"
+                         TextWrapping="NoWrap"/>
+            </DockPanel>
+        </Grid>
+
+        <!-- ==================== 右半：运行日志 ==================== -->
+        <Grid Grid.Column="1" Margin="6,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="运行输出（仅显示，不保存）" Style="{StaticResource Label}"/>
+            <TextBox x:Name="LogBox" Grid.Row="1" Style="{StaticResource Input}"
+                     FontFamily="Consolas" FontSize="11"
+                     IsReadOnly="True" TextWrapping="NoWrap"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                     AcceptsReturn="True" Background="{DynamicResource PanelAltBrush}"/>
+        </Grid>
+
+        <!-- ==================== 底部：状态 + 按钮 ==================== -->
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,12,0,0">
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" Margin="0,0,14,0"
+                       Style="{StaticResource CardSub}" Text="未启动"/>
+            <Button x:Name="StartButton" Content="调试启动" Style="{StaticResource PrimaryButton}"
+                    Click="StartDebug_Click" Margin="0,0,10,0"/>
+            <Button x:Name="StopButton" Content="停止" Style="{StaticResource GhostButton}"
+                    Click="StopDebug_Click" Margin="0,0,10,0" IsEnabled="False"/>
+            <Button Content="关闭" Style="{StaticResource GhostButton}" Click="Close_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

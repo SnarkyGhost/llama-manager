@@ -1,0 +1,52 @@
+<Window x:Class="LlamaManager.ArgsPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="查看参数 · 预计传入 llama-server" Height="660" Width="1180"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource TextBrush}">
+    <Grid Margin="18,16,18,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Style="{StaticResource CardSub}" TextWrapping="Wrap"
+                   Text="左侧为本次启动实际会传入 llama-server 的参数与 preset 文件内容（每项一行）；右侧为对应参数的含义。两侧行号一一对应，滚动同步。"/>
+
+        <Grid Grid.Row="1" Margin="0,10,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="参数（实际传入）" Style="{StaticResource CardTitle}"/>
+            <TextBlock Grid.Column="1" Text="含义" Style="{StaticResource CardTitle}" Margin="10,0,0,0"/>
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="ArgsBox" Style="{StaticResource Input}"
+                     FontFamily="Consolas" FontSize="12"
+                     IsReadOnly="True" TextWrapping="NoWrap"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                     AcceptsReturn="True" Margin="0,0,5,0"/>
+
+            <TextBox x:Name="ExplainBox" Grid.Column="1" Style="{StaticResource Input}"
+                     FontFamily="Consolas" FontSize="12"
+                     IsReadOnly="True" TextWrapping="NoWrap"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                     AcceptsReturn="True" Background="{DynamicResource PanelAltBrush}" Margin="5,0,0,0"/>
+        </Grid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="复制参数" Style="{StaticResource GhostButton}" Click="CopyArgs_Click" Margin="0,0,10,0"/>
+            <Button Content="关闭" Style="{StaticResource PrimaryButton}" Click="Close_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

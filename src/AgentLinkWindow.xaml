@@ -1,0 +1,45 @@
+<Window x:Class="LlamaManager.AgentLinkWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="链接 Agent" Height="620" Width="660" MinHeight="480" MinWidth="560"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource TextBrush}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="链接 Agent" Style="{StaticResource H1}"/>
+            <TextBlock x:Name="SubtitleText" Style="{StaticResource CardSub}" Margin="0,4,0,0"
+                       Text="本程序对外提供标准 OpenAI 兼容接口，任意 Agent 均可接入。"/>
+        </StackPanel>
+
+        <!-- 内容区可滚动，窗口再小也不会被截断 -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled" Margin="0,16,0,0" Padding="0,0,10,0">
+        <StackPanel>
+            <TextBlock Text="接入方式" Style="{StaticResource Label}"/>
+            <TextBlock x:Name="TargetHint" Style="{StaticResource CardSub}" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Text="本程序只对外提供标准 OpenAI 兼容接口，不修改任何第三方配置文件。复制下面三项，填入你的 Agent / 客户端即可。"/>
+
+            <TextBlock Text="Base URL（跟随设置 IP/端口，只读可复制）" Style="{StaticResource Label}"/>
+            <TextBox x:Name="BaseUrlBox" Style="{StaticResource Input}" IsReadOnly="True" Margin="0,0,0,12"/>
+
+            <TextBlock Text="API Key（只读，可复制）" Style="{StaticResource Label}"/>
+            <TextBox x:Name="ApiKeyBox" Style="{StaticResource Input}" IsReadOnly="True" Margin="0,0,0,12"/>
+
+            <TextBlock Text="模型名（只读，可复制）" Style="{StaticResource Label}"/>
+            <TextBox x:Name="ModelBox" Style="{StaticResource Input}" IsReadOnly="True" Margin="0,0,0,12"/>
+        </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="OkButton" Content="确认" Style="{StaticResource PrimaryButton}" Click="Ok_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

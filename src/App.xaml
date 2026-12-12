@@ -1,0 +1,17 @@
+<Application x:Class="LlamaManager.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:LlamaManager">
+    <!-- 不使用 StartupUri：主窗口由 App.OnStartup 在取得单实例锁之后才创建，
+         避免第二个实例在 Shutdown 时误触发关闭确认逻辑。 -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- 配色（可切换深浅色，由 ThemeManager 替换） -->
+                <ResourceDictionary Source="Resources/Colors.Dark.xaml" />
+                <!-- 控件样式 -->
+                <ResourceDictionary Source="Resources/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,731 @@
+<Window x:Class="LlamaManager.ModelEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑模型" Height="720" Width="820"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource TextBrush}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="模型配置" Style="{StaticResource H1}"/>
+            <WrapPanel Margin="0,8,0,0">
+                <TextBox x:Name="ModelParamSearchBox" Style="{StaticResource Input}" Width="240"
+                         ToolTip="输入参数名的一部分，例如 yarn、draft、ngram。"/>
+                <Button x:Name="ModelParamSearchButton" Content="定位参数" Style="{StaticResource GhostButton}"
+                        Click="ModelParamSearch_Click" Margin="8,0,0,0"/>
+            </WrapPanel>
+        </StackPanel>
+
+        <ScrollViewer x:Name="ContentScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,16,0,0" Padding="0,0,10,0">
+            <StackPanel>
+                <TextBlock x:Name="PathWarning" Visibility="Collapsed" Style="{StaticResource CardSub}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+
+                <Border x:Name="ActiveProfilePanel" Visibility="Collapsed" Margin="0,0,0,12"
+                        Background="{DynamicResource PanelAltBrush}" CornerRadius="6" Padding="12">
+                    <StackPanel>
+                        <TextBlock x:Name="ActiveProfileTitle" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource AccentBrush}"/>
+                        <TextBlock Style="{StaticResource CardSub}" TextWrapping="Wrap" Margin="0,4,0,6"
+                                   Text="当前模型处于 active 隔离态。下面列出实际传入 llama-server 的模型级参数；模型页字段是 deactive 基线，解除档案后才能编辑。"/>
+                        <TextBox x:Name="ActiveProfileParamsBox" IsReadOnly="True" Height="112"
+                                 Style="{StaticResource Input}" AcceptsReturn="True" TextWrapping="NoWrap"
+                                 FontFamily="Consolas" VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel x:Name="BasicFieldsPanel">
+                <TextBlock Text="基础参数" Style="{StaticResource H2}" Margin="0,0,0,8"/>
+                <TextBlock Text="显示名称" Style="{StaticResource Label}"
+                           ToolTip="模型列表中的显示名；仅用于本程序。"/>
+                <TextBox x:Name="NameBox" Style="{StaticResource Input}" Margin="0,0,0,12"/>
+
+                <TextBlock Text="主模型 GGUF" Style="{StaticResource Label}"
+                           ToolTip="主模型文件；标准 split GGUF 只需选择第一片。"/>
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="90"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="ModelPathBox" Style="{StaticResource Input}"/>
+                    <Button Grid.Column="1" Content="浏览" Style="{StaticResource TinyButton}"
+                            Click="BrowseModel_Click" Margin="8,0,0,0"/>
+                </Grid>
+
+                <TextBlock Style="{StaticResource CardSub}" Margin="0,0,0,6" TextWrapping="Wrap"
+                           Text="标准分片名形如 -00001-of-00002.gguf 时，只需选择第一片，其他分片会自动加载。这里只添加无法自动发现的额外 GGUF 分片。"/>
+                <StackPanel x:Name="ExtraShardList" Margin="0,0,0,6"/>
+                <Button x:Name="AddExtraShardButton" Content="+ 添加额外分片" Style="{StaticResource TinyButton}"
+                        HorizontalAlignment="Left" Click="AddExtraShard_Click" Margin="0,0,0,12"
+                        ToolTip="添加额外 GGUF 分片路径；支持多个，写入 preset 的 shard。"/>
+
+                <UniformGrid Columns="3" Margin="0,0,0,12">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="别名" Style="{StaticResource Label}"
+                                   ToolTip="API 请求里的 model 名称；留空使用模型 ID。"/>
+                        <TextBox x:Name="AliasBox" Style="{StaticResource Input}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock x:Name="CtxLabel" Text="上下文覆盖" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；显式填写覆盖。llama.cpp 默认 0 = 使用模型自带上下文。"/>
+                        <TextBox x:Name="CtxBox" Style="{StaticResource Input}"/>
+                    </StackPanel>
+                    <StackPanel/>
+                </UniformGrid>
+
+                <UniformGrid Columns="3" Margin="0,0,0,12">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock x:Name="NglLabel" Text="GPU 层数" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；0=纯 CPU；正整数=卸载到 GPU 的层数；全局默认 auto。"/>
+                        <TextBox x:Name="NglBox" Style="{StaticResource Input}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock x:Name="CacheKLabel" Text="KV Cache K 精度" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；全局默认 f16。允许 f32/f16/bf16/f8_e4m3/q8_0/q4_0/q4_1/iq4_nl/q5_0/q5_1。"/>
+                        <TextBox x:Name="CacheKBox" Style="{StaticResource Input}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock x:Name="CacheVLabel" Text="KV Cache V 精度" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；全局默认 f16。允许值与 K 精度相同。"/>
+                        <TextBox x:Name="CacheVBox" Style="{StaticResource Input}"/>
+                    </StackPanel>
+                </UniformGrid>
+
+                <Button x:Name="ModelGroupMoeToggle" Content="▶ MOE 参数" CommandParameter="MOE 参数"
+                        Tag="ModelGroupMoePanel" Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                <StackPanel x:Name="ModelGroupMoePanel" Visibility="Collapsed">
+                    <UniformGrid Columns="3" Margin="0,0,0,4">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="主模型 MOE 专家留在内存" Style="{StaticResource Label}"
+                                       ToolTip="空=不设置；0=全部；N=前 N 层。仅 MOE 模型写入 preset。"/>
+                            <TextBox x:Name="MoeCpuLayersBox" Style="{StaticResource Input}"
+                                     ToolTip="空=不设置；0=全部；N=前 N 层。"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="MOE 缓存 MiB" Style="{StaticResource Label}"
+                                       ToolTip="空=不写；0=禁用缓存；正整数=缓存大小。依赖主模型 MOE 层设置。"/>
+                            <TextBox x:Name="MoeCacheMibBox" Style="{StaticResource Input}"
+                                     ToolTip="空=不写；0=禁用缓存；正整数=缓存大小。"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="MOE 缓存 CPU 比例" Style="{StaticResource Label}"
+                                       ToolTip="空=不写；合理范围 0≤取值≤1。依赖主模型 MOE 层设置。"/>
+                            <TextBox x:Name="MoeCacheCpuShareBox" Style="{StaticResource Input}"
+                                     ToolTip="空=不写；合理范围 0≤取值≤1。"/>
+                        </StackPanel>
+                    </UniformGrid>
+                    <TextBlock Style="{StaticResource CardSub}" TextWrapping="Wrap"
+                               Text="主模型 MOE 参数写在模型页；留空不写。缓存参数只在填写了 MOE 层数后生效。"/>
+                </StackPanel>
+
+                <Button x:Name="ModelGroupParallelToggle" Content="▶ 并发" CommandParameter="并发"
+                        Tag="ModelGroupParallelPanel" Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                <StackPanel x:Name="ModelGroupParallelPanel" Visibility="Collapsed">
+                    <UniformGrid Columns="3" Margin="0,0,0,4">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock x:Name="SlotsLabel" Text="parallel 并发槽位" Style="{StaticResource Label}"
+                                       ToolTip="留空 = auto；0 = 强制 auto（仍可设置 kv-unified）；正整数 = 固定槽位数。"/>
+                            <TextBox x:Name="SlotsBox" Style="{StaticResource Input}"/>
+                        </StackPanel>
+                        <StackPanel x:Name="KvUnifiedField" Margin="0,0,8,0" Visibility="Collapsed">
+                            <TextBlock Text="kv-unified 统一缓冲" Style="{StaticResource Label}"
+                                       ToolTip="仅当 parallel 填了数值（含 0）时显示；默认 off，可显式开启共享 KV。"/>
+                            <ComboBox x:Name="KvUnifiedCombo" Style="{StaticResource DarkCombo}"
+                                      ToolTip="默认 off；选择 on 可让多个槽共享一段 KV 缓冲。">
+                                <ComboBoxItem Content="off"/>
+                                <ComboBoxItem Content="on"/>
+                            </ComboBox>
+                        </StackPanel>
+                                                <StackPanel x:Name="KvUnifiedAutoHint" VerticalAlignment="Bottom" Margin="0,18,0,0">
+                            <TextBlock Style="{StaticResource CardSub}" TextWrapping="Wrap"
+                                       Text="parallel 留空时，kv-unified 由 llama.cpp 默认开启；填 0 可强制 auto 并单独设置它。"/>
+                        </StackPanel>
+                    </UniformGrid>
+                    <TextBlock x:Name="ContextWarningText" Style="{StaticResource CardSub}"
+                               Foreground="{DynamicResource WarnTextBrush}" TextWrapping="Wrap"
+                               Margin="0,4,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+
+                <Button x:Name="ModelGroupBatchToggle" Content="▶ 批大小与微批" CommandParameter="批大小与微批"
+                        Tag="ModelGroupBatchPanel" Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                <StackPanel x:Name="ModelGroupBatchPanel" Visibility="Collapsed">
+<UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock x:Name="BatchLabel" Text="batch-size 批大小" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；全局默认 2048。合理范围 1≤取值。"/>
+                        <TextBox x:Name="BatchSizeBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；全局默认 2048。合理范围 1≤取值。"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock x:Name="UBatchLabel" Text="ubatch 微批大小" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；物理微批大小，必须 ≤ batch-size。"/>
+                        <TextBox x:Name="UBatchSizeBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；全局默认 512。合理范围 1≤取值≤batch-size。"/>
+                    </StackPanel>
+                    <StackPanel/>
+                </UniformGrid>
+                </StackPanel>
+
+                <Button x:Name="ModelGroupCpuToggle" Content="▶ CPU 与内存" CommandParameter="CPU 与内存"
+                        Tag="ModelGroupCpuPanel" Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                <StackPanel x:Name="ModelGroupCpuPanel" Visibility="Collapsed">
+<UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="threads 生成线程" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；生成阶段 CPU 线程数。"/>
+                        <TextBox x:Name="ThreadsBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；生成阶段 CPU 线程数。"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="threads-batch 批处理线程" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；批处理阶段（prompt 计算）的 CPU 线程数，不是批大小。"/>
+                        <TextBox x:Name="ThreadsBatchBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；批处理阶段（prompt 计算）的 CPU 线程数，不是批大小。"/>
+                    </StackPanel>
+                    <StackPanel/>
+                </UniformGrid>
+
+<UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="no-kv-offload 关闭卸载" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；关闭 KV cache 卸载。"/>
+                        <ComboBox x:Name="NoKvOffloadCombo" Style="{StaticResource DarkCombo}"
+                                  ToolTip="留空继承全局；关闭 KV cache 卸载。">
+                            <ComboBoxItem Content=""/>
+                            <ComboBoxItem Content="on"/>
+                            <ComboBoxItem Content="off"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="load-mode 加载方式" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；可选 auto / none / mmap / mlock / mmap+mlock / dio。"/>
+                        <ComboBox x:Name="LoadModeCombo" Style="{StaticResource DarkCombo}"
+                                  ToolTip="留空继承全局；量化 KV 时程序自动写入 flash-attn=on。">
+                            <ComboBoxItem Content=""/>
+                            <ComboBoxItem Content="auto"/>
+                            <ComboBoxItem Content="none"/>
+                            <ComboBoxItem Content="mmap"/>
+                            <ComboBoxItem Content="mlock"/>
+                            <ComboBoxItem Content="mmap+mlock"/>
+                            <ComboBoxItem Content="dio"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel/>
+                </UniformGrid>
+                </StackPanel>
+
+                <Button x:Name="ModelGroupGpuToggle" Content="▶ GPU 切分与设备" CommandParameter="GPU 切分与设备"
+                        Tag="ModelGroupGpuPanel" Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                <StackPanel x:Name="ModelGroupGpuPanel" Visibility="Collapsed">
+<UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="split-mode 切分模式" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；多 GPU 切分模式。"/>
+                        <ComboBox x:Name="SplitModeCombo" Style="{StaticResource DarkCombo}"
+                                  ToolTip="留空继承全局；none / layer / row / tensor。">
+                            <ComboBoxItem Content=""/>
+                            <ComboBoxItem Content="none"/>
+                            <ComboBoxItem Content="layer"/>
+                            <ComboBoxItem Content="row"/>
+                            <ComboBoxItem Content="tensor"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="main-gpu 主 GPU" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；主 GPU 索引。"/>
+                        <TextBox x:Name="MainGpuBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；主 GPU 索引。"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="tensor-split 张量分配" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；各 GPU 分配比例，逗号分隔。"/>
+                        <TextBox x:Name="TensorSplitBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；各 GPU 分配比例，逗号分隔，例如 3,1。"/>
+                    </StackPanel>
+                </UniformGrid>
+
+<UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="numa NUMA 策略" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；NUMA 策略。"/>
+                        <ComboBox x:Name="NumaCombo" Style="{StaticResource DarkCombo}"
+                                  ToolTip="留空继承全局；distribute / isolate / numactl。">
+                            <ComboBoxItem Content=""/>
+                            <ComboBoxItem Content="distribute"/>
+                            <ComboBoxItem Content="isolate"/>
+                            <ComboBoxItem Content="numactl"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="device 设备列表" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；设备列表。"/>
+                        <TextBox x:Name="DeviceBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；设备列表。"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="n-cpu-ffn CPU 层数" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；前 N 层 dense FFN 留在 CPU。"/>
+                        <TextBox x:Name="NCpuFfnBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；前 N 层 dense FFN 留在 CPU。"/>
+                    </StackPanel>
+                </UniformGrid>
+                </StackPanel>
+
+                <Button x:Name="ModelGroupContextToggle" Content="▶ 上下文扩展" CommandParameter="上下文扩展"
+                        Tag="ModelGroupContextPanel" Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                <StackPanel x:Name="ModelGroupContextPanel" Visibility="Collapsed">
+<UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="rope-scaling 缩放方式" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；none / linear / yarn。"/>
+                        <ComboBox x:Name="RopeScalingCombo" Style="{StaticResource DarkCombo}"
+                                  ToolTip="留空继承全局；none / linear / yarn。">
+                            <ComboBoxItem Content=""/>
+                            <ComboBoxItem Content="none"/>
+                            <ComboBoxItem Content="linear"/>
+                            <ComboBoxItem Content="yarn"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="rope-scale 缩放倍数" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；RoPE 上下文缩放倍数。"/>
+                        <TextBox x:Name="RopeScaleBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；RoPE 上下文缩放倍数。"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="rope-freq-base 基础频率" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；RoPE 基础频率。"/>
+                        <TextBox x:Name="RopeFreqBaseBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；RoPE 基础频率。"/>
+                    </StackPanel>
+                </UniformGrid>
+
+                <UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="rope-freq-scale 频率缩放" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；RoPE 频率缩放。"/>
+                        <TextBox x:Name="RopeFreqScaleBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；RoPE 频率缩放。"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="yarn-orig-ctx 原始上下文" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；YaRN 原始上下文长度。"/>
+                        <TextBox x:Name="YarnOrigCtxBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；YaRN 原始上下文长度。"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="yarn-ext-factor 外推因子" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；0 = 完全插值，-1 = 由模型决定。"/>
+                        <TextBox x:Name="YarnExtFactorBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；0 = 完全插值，-1 = 由模型决定。"/>
+                    </StackPanel>
+                </UniformGrid>
+
+                <UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="yarn-attn-factor 注意力因子" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；YaRN 注意力缩放因子。"/>
+                        <TextBox x:Name="YarnAttnFactorBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；YaRN 注意力缩放因子。"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="yarn-beta-slow 高频修正" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；YaRN 高频修正 alpha。"/>
+                        <TextBox x:Name="YarnBetaSlowBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；YaRN 高频修正 alpha。"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="yarn-beta-fast 低频修正" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；YaRN 低频修正 beta。"/>
+                        <TextBox x:Name="YarnBetaFastBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；YaRN 低频修正 beta。"/>
+                    </StackPanel>
+                </UniformGrid>
+                </StackPanel>
+
+                <Button x:Name="ModelGroupSamplingToggle" Content="▶ 生成与采样" CommandParameter="生成与采样"
+                        Tag="ModelGroupSamplingPanel" Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                <StackPanel x:Name="ModelGroupSamplingPanel" Visibility="Collapsed">
+<UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="seed 随机种子" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；-1 = 每次随机。"/>
+                        <TextBox x:Name="SeedBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；-1 = 每次随机。"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="top-k Top-K 截断" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；0 = 禁用。"/>
+                        <TextBox x:Name="TopKBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；0 = 禁用。"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="top-p Top-P 截断" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；1 = 禁用。"/>
+                        <TextBox x:Name="TopPBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；1 = 禁用。"/>
+                    </StackPanel>
+                </UniformGrid>
+
+                <UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="min-p Min-P 阈值" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；0 = 禁用。"/>
+                        <TextBox x:Name="MinPBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；0 = 禁用。"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="repeat-penalty 重复惩罚" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；1 = 禁用。"/>
+                        <TextBox x:Name="RepeatPenaltyBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；1 = 禁用。"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="presence-penalty 存在惩罚" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；0 = 禁用。"/>
+                        <TextBox x:Name="PresencePenaltyBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；0 = 禁用。"/>
+                    </StackPanel>
+                </UniformGrid>
+
+<UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="frequency-penalty 频率惩罚" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；0 = 禁用。"/>
+                        <TextBox x:Name="FrequencyPenaltyBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；0 = 禁用。"/>
+                    </StackPanel>
+                    <StackPanel/>
+                    <StackPanel/>
+                </UniformGrid>
+
+                <StackPanel Margin="0,0,0,4">
+                    <TextBlock Text="chat-template-file 聊天模板文件" Style="{StaticResource Label}"
+                               ToolTip="留空使用 GGUF 自带模板；仅影响聊天接口。"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="90"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="ChatTemplateFileBox" Style="{StaticResource Input}"
+                                 ToolTip="留空使用 GGUF 自带模板；选择自定义 Jinja 模板文件。"/>
+                        <Button x:Name="BrowseChatTemplateButton" Grid.Column="1" Content="浏览"
+                                Style="{StaticResource TinyButton}"
+                                Click="BrowseChatTemplate_Click" Margin="8,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+                </StackPanel>
+
+                <Button x:Name="ModelGroupReasoningToggle" Content="▶ 推理" CommandParameter="推理"
+                        Tag="ModelGroupReasoningPanel" Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                <StackPanel x:Name="ModelGroupReasoningPanel" Visibility="Collapsed">
+<UniformGrid Columns="3" Margin="0,0,0,4">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="reasoning 思考开关" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；on / off / auto。"/>
+                        <ComboBox x:Name="ReasoningCombo" Style="{StaticResource DarkCombo}"
+                                  ToolTip="留空继承全局；on / off / auto。">
+                            <ComboBoxItem Content=""/>
+                            <ComboBoxItem Content="auto"/>
+                            <ComboBoxItem Content="on"/>
+                            <ComboBoxItem Content="off"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="reasoning-format 思考格式" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；none / deepseek / deepseek-legacy / auto。"/>
+                        <ComboBox x:Name="ReasoningFormatCombo" Style="{StaticResource DarkCombo}"
+                                  ToolTip="留空继承全局；none / deepseek / deepseek-legacy / auto。">
+                            <ComboBoxItem Content=""/>
+                            <ComboBoxItem Content="auto"/>
+                            <ComboBoxItem Content="none"/>
+                            <ComboBoxItem Content="deepseek"/>
+                            <ComboBoxItem Content="deepseek-legacy"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="reasoning-budget 思考预算" Style="{StaticResource Label}"
+                                   ToolTip="留空继承全局；-1 = 不限制，0 = 立即结束。"/>
+                        <TextBox x:Name="ReasoningBudgetBox" Style="{StaticResource Input}"
+                                 ToolTip="留空继承全局；-1 = 不限制，0 = 立即结束。"/>
+                    </StackPanel>
+                </UniformGrid>
+                </StackPanel>
+
+                <TextBlock x:Name="MoeHintText" Style="{StaticResource CardSub}" TextWrapping="Wrap"
+                           Margin="0,0,0,4" Text="主模型能力：检测中..."/>
+
+                </StackPanel>
+
+                <TextBlock x:Name="InheritanceHint" Style="{StaticResource CardSub}" TextWrapping="Wrap"
+                           Margin="0,0,0,6"
+                           Text="留空表示继承上一层，即全局或主模型；显式填写才覆盖。保存时按最终生效值校验，非法值会弹窗并拒绝保存。"/>
+
+                <RadioButton x:Name="EnabledCheck" GroupName="Enabled" Style="{StaticResource DarkRadio}"
+                             Content="启用该模型"/>
+                <RadioButton x:Name="DisabledCheck" GroupName="Enabled" Style="{StaticResource DarkRadio}"
+                             Content="停用该模型"/>
+                <TextBlock x:Name="DisabledHint" Visibility="Collapsed" Style="{StaticResource CardSub}"
+                           Margin="0,6,0,0"
+                           Text="模型已停用：所有参数已冻结，重新启用后可编辑；保存时仅记录停用状态。"/>
+
+                <StackPanel x:Name="MtpPanel">
+                <TextBlock Text="投机解码参数" Style="{StaticResource H2}" Margin="0,16,0,8"/>
+                <TextBlock Text="投机解码类型" Style="{StaticResource Label}"
+                           ToolTip="选择主草稿方式；空值表示不启用。N-gram 在高级区单独多选。"/>
+                <ComboBox x:Name="MtpSpecCombo" Style="{StaticResource DarkCombo}"
+                          Width="240" HorizontalAlignment="Left" Margin="0,0,0,10">
+                    <ComboBoxItem Content="" ToolTip="不启用投机解码"/>
+                    <ComboBoxItem Content="MTP 内嵌" ToolTip="使用模型自带 MTP"/>
+                    <ComboBoxItem Content="MTP 外挂" ToolTip="使用独立 MTP 模型文件"/>
+                    <ComboBoxItem Content="DFlash 自动" ToolTip="由草稿 GGUF 自动识别 DFlash 家族头"/>
+                    <ComboBoxItem Content="DFlash2" ToolTip="DFlash + 候选选择器"/>
+                    <ComboBoxItem Content="DSpark" ToolTip="DFlash + Markov 头，目前偏 Qwen3"/>
+                    <ComboBoxItem Content="LiliCorr" ToolTip="DFlash + 候选打分器"/>
+                    <ComboBoxItem Content="EAGLE3" ToolTip="EAGLE-3 草稿模型"/>
+                    <ComboBoxItem Content="简单草稿" ToolTip="普通独立草稿模型"/>
+                </ComboBox>
+                <TextBlock Style="{StaticResource CardSub}" Margin="0,6,0,10"
+                           Text="空值：锁住草稿参数。内嵌 MTP 不需要草稿路径；外部草稿类型需要路径。"/>
+
+                <StackPanel x:Name="SpecPathPanel">
+                    <TextBlock Text="草稿模型 GGUF" Style="{StaticResource Label}"
+                               ToolTip="外部草稿类型必填；MTP 内嵌和纯 N-gram 不使用。"/>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="90"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="DraftPathBox" Style="{StaticResource Input}"/>
+                        <Button x:Name="BrowseDraftButton" Grid.Column="1" Content="浏览" Style="{StaticResource TinyButton}"
+                                Click="BrowseDraft_Click" Margin="8,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+
+                <UniformGrid x:Name="DraftCommonPanel" Columns="5">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock x:Name="DraftNLabel" Text="draft 长度" Style="{StaticResource Label}"
+                                   ToolTip="每次最多草拟的 token 数。默认 3。MTP/EAGLE3/简单草稿常用 2~4；DFlash2 常用 4~7；DFlash 常见 7~15。"/>
+                        <TextBox x:Name="DraftNBox" Style="{StaticResource Input}"
+                                 ToolTip="每次最多草拟的 token 数。默认 3。MTP/EAGLE3/简单草稿常用 2~4；DFlash2 常用 4~7；DFlash 常见 7~15。"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock x:Name="DraftKLabel" Text="draft K 精度" Style="{StaticResource Label}"
+                                   ToolTip="留空跟随主模型 K 精度；允许值与主模型 KV 精度相同。"/>
+                        <TextBox x:Name="DraftKBox" Style="{StaticResource Input}"
+                                 ToolTip="留空跟随主模型 K 精度；允许值与主模型 KV 精度相同。"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock x:Name="DraftVLabel" Text="draft V 精度" Style="{StaticResource Label}"
+                                   ToolTip="留空跟随主模型 V 精度；允许值与主模型 KV 精度相同。"/>
+                        <TextBox x:Name="DraftVBox" Style="{StaticResource Input}"
+                                 ToolTip="留空跟随主模型 V 精度；允许值与主模型 KV 精度相同。"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock x:Name="DraftNglLabel" Text="draft GPU 层数" Style="{StaticResource Label}"
+                                   ToolTip="留空跟随主模型；0=纯 CPU；正整数=卸载层数；也可填 auto / all。"/>
+                        <TextBox x:Name="DraftNglBox" Style="{StaticResource Input}"
+                                 ToolTip="留空跟随主模型；0=纯 CPU；正整数=卸载层数；也可填 auto / all。"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock x:Name="SpecNUbatchLabel" Text="draft ubatch" Style="{StaticResource Label}"
+                                   ToolTip="留空跟随主模型 ubatch；合理范围 1≤取值≤主模型 ubatch。"/>
+                        <TextBox x:Name="SpecNUbatchBox" Style="{StaticResource Input}"
+                                 ToolTip="留空跟随主模型 ubatch；合理范围 1≤取值≤主模型 ubatch。"/>
+                    </StackPanel>
+                </UniformGrid>
+
+                <Button x:Name="AdvancedToggle" Content="▶ 高级" Style="{StaticResource GhostButton}"
+                        HorizontalAlignment="Left" Margin="0,12,0,0" Click="AdvancedToggle_Click"/>
+
+                <Grid x:Name="AdvancedPanel" Visibility="Collapsed" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0" x:Name="SpecAdvancedLeftPanel">
+                        <Button x:Name="AdvancedCommonToggle" Content="▶ 通用高级"
+                                CommandParameter="通用高级" Tag="AdvancedCommonPanel"
+                                Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                        <StackPanel x:Name="AdvancedCommonPanel" Visibility="Collapsed">
+                        <StackPanel x:Name="DraftCommonAdvancedPanel">
+                            <TextBlock x:Name="DraftNMinLabel" Text="draft n-min" Style="{StaticResource Label}"
+                                       ToolTip="最少保留的草稿 token 数。默认 0。"/>
+                            <TextBox x:Name="DraftNMinBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="最少保留的草稿 token 数。默认 0。"/>
+                            <TextBlock x:Name="DraftPSplitLabel" Text="draft p-split" Style="{StaticResource Label}"
+                                       ToolTip="投机解码分割概率。默认 0.10，常用 0~0.2。"/>
+                            <TextBox x:Name="DraftPSplitBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="投机解码分割概率。默认 0.10，常用 0~0.2。"/>
+                            <TextBlock x:Name="DraftThreadsLabel" Text="draft threads" Style="{StaticResource Label}"
+                                       ToolTip="草稿模型线程数。留空使用 llama.cpp 默认。"/>
+                            <TextBox x:Name="DraftThreadsBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="草稿模型线程数。留空使用 llama.cpp 默认。"/>
+                            <TextBlock x:Name="DraftThreadsBatchLabel" Text="draft threads-batch" Style="{StaticResource Label}"
+                                       ToolTip="草稿批处理线程数。留空跟随草稿线程/默认。"/>
+                            <TextBox x:Name="DraftThreadsBatchBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="草稿批处理线程数。留空跟随草稿线程/默认。"/>
+                            <TextBlock x:Name="DraftDeviceLabel" Text="draft device" Style="{StaticResource Label}"
+                                       ToolTip="草稿设备名，例如 CUDA0。留空自动。"/>
+                            <TextBox x:Name="DraftDeviceBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="草稿设备名，例如 CUDA0。留空自动。"/>
+                            <StackPanel x:Name="BackendSamplingPanel">
+                            <TextBlock x:Name="BackendSamplingLabel" Text="backend sampling" Style="{StaticResource Label}"
+                                       ToolTip="草稿后端采样。可选 on/off；DFlash2/LiliCorr 不生效。"/>
+                            <ComboBox x:Name="BackendSamplingCombo" Style="{StaticResource DarkCombo}"
+                                      HorizontalAlignment="Stretch" Margin="0,0,0,8"
+                                      ToolTip="草稿后端采样。可选 on/off；DFlash2/LiliCorr 不生效。">
+                                <ComboBoxItem Content=""/>
+                                <ComboBoxItem Content="on"/>
+                                <ComboBoxItem Content="off"/>
+                            </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+                        </StackPanel>
+
+                        <Button x:Name="AdvancedSpecToggle" Content="▶ 类型专属"
+                                CommandParameter="类型专属" Tag="AdvancedSpecPanel"
+                                Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                        <StackPanel x:Name="AdvancedSpecPanel" Visibility="Collapsed">
+                        <TextBlock x:Name="SpecTypeHint" Style="{StaticResource CardSub}" TextWrapping="Wrap"
+                                   Margin="0,4,0,8"/>
+                        <StackPanel x:Name="DraftPMinPanel">
+                            <TextBlock x:Name="DraftPMinLabel" Text="draft p-min" Style="{StaticResource Label}"
+                                       ToolTip="draft 概率截断阈值；语义随 spec type 变化。"/>
+                            <TextBox x:Name="DraftPMinBox" Style="{StaticResource Input}" Margin="0,0,0,8"
+                                     ToolTip="draft 概率截断阈值；语义随 spec type 变化。"/>
+                        </StackPanel>
+                        <StackPanel x:Name="DraftSamplingPanel">
+                            <TextBlock x:Name="DraftSamplingLabel" Text="draft sampling" Style="{StaticResource Label}"
+                                       ToolTip="draft 路径采样方式；仅部分类型支持。"/>
+                            <ComboBox x:Name="DraftSamplingCombo" Style="{StaticResource DarkCombo}"
+                                      HorizontalAlignment="Stretch"
+                                      ToolTip="draft 路径采样方式；仅部分类型支持。">
+                                <ComboBoxItem Content=""/>
+                                <ComboBoxItem Content="greedy"/>
+                                <ComboBoxItem Content="probabilistic"/>
+                            </ComboBox>
+                        </StackPanel>
+                        </StackPanel>
+
+                        <Button x:Name="DraftMoeToggle" Content="▶ Draft MOE"
+                                CommandParameter="Draft MOE" Tag="DraftMoePanel"
+                                Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"
+                                Visibility="Collapsed"/>
+                        <StackPanel x:Name="DraftMoePanel" Visibility="Collapsed">
+                            <TextBlock x:Name="DraftMoeLabel" Text="Draft MOE 内存" Style="{StaticResource Label}"
+                                       ToolTip="草稿模型 MoE 专家留在系统内存，由 CPU 执行。空=不设置；0=全部；N=前 N 层。"/>
+                            <TextBox x:Name="DraftMoeCpuLayersBox" Style="{StaticResource Input}"
+                                     ToolTip="空=不设置；0=全部草稿 MoE 专家留在内存；N=前 N 层。"/>
+                            <TextBlock x:Name="DraftMoeHint" Style="{StaticResource CardSub}"
+                                       TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Text="仅启用草稿类型时生效；Dense 草稿模型不会使用该参数。"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Text="N-gram" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Style="{StaticResource CardSub}" Margin="0,4,0,8" TextWrapping="Wrap"
+                                   Text="可多选；同时启用草稿与 N-gram 时，N-gram 路径优先。"/>
+
+                        <CheckBox x:Name="NgramSimpleCheck" Content="ngram-simple" Style="{StaticResource DarkCheck}"
+                                  Margin="0,0,0,4" Checked="NgramType_Changed" Unchecked="NgramType_Changed"
+                                  ToolTip="简单 n-gram 匹配投机；无草稿模型，可与其他 N-gram 组合。"/>
+                        <StackPanel x:Name="NgramSimplePanel" Visibility="Collapsed" Margin="12,0,0,8">
+                            <TextBlock Text="size-n" Style="{StaticResource Label}" ToolTip="ngram-simple 查找 n-gram 长度；默认 12。"/>
+                            <TextBox x:Name="NgramSimpleNBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="ngram-simple 查找 n-gram 长度；默认 12。"/>
+                            <TextBlock Text="size-m" Style="{StaticResource Label}" ToolTip="ngram-simple 草稿 m-gram 长度；默认 48。"/>
+                            <TextBox x:Name="NgramSimpleMBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="ngram-simple 草稿 m-gram 长度；默认 48。"/>
+                            <TextBlock Text="min-hits" Style="{StaticResource Label}" ToolTip="ngram-simple 最少命中次数；默认 1。"/>
+                            <TextBox x:Name="NgramSimpleHitsBox" Style="{StaticResource Input}"
+                                     ToolTip="ngram-simple 最少命中次数；默认 1。"/>
+                        </StackPanel>
+
+                        <CheckBox x:Name="NgramMapKCheck" Content="ngram-map-k" Style="{StaticResource DarkCheck}"
+                                  Margin="0,0,0,4" Checked="NgramType_Changed" Unchecked="NgramType_Changed"
+                                  ToolTip="基于 n-gram keys 的映射投机；无草稿模型。"/>
+                        <StackPanel x:Name="NgramMapKPanel" Visibility="Collapsed" Margin="12,0,0,8">
+                            <TextBlock Text="size-n" Style="{StaticResource Label}" ToolTip="ngram-map-k 查找长度；默认 12。"/>
+                            <TextBox x:Name="NgramMapKNBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="ngram-map-k 查找长度；默认 12。"/>
+                            <TextBlock Text="size-m" Style="{StaticResource Label}" ToolTip="ngram-map-k 草稿长度；默认 48。"/>
+                            <TextBox x:Name="NgramMapKMBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="ngram-map-k 草稿长度；默认 48。"/>
+                            <TextBlock Text="min-hits" Style="{StaticResource Label}" ToolTip="ngram-map-k 最少命中次数；默认 1。"/>
+                            <TextBox x:Name="NgramMapKHitsBox" Style="{StaticResource Input}"
+                                     ToolTip="ngram-map-k 最少命中次数；默认 1。"/>
+                        </StackPanel>
+
+                        <CheckBox x:Name="NgramMapK4vCheck" Content="ngram-map-k4v" Style="{StaticResource DarkCheck}"
+                                  Margin="0,0,0,4" Checked="NgramType_Changed" Unchecked="NgramType_Changed"
+                                  ToolTip="基于 n-gram keys 与最多四个 m-gram values 的映射投机；实验性。"/>
+                        <StackPanel x:Name="NgramMapK4vPanel" Visibility="Collapsed" Margin="12,0,0,8">
+                            <TextBlock Text="size-n" Style="{StaticResource Label}" ToolTip="ngram-map-k4v 查找长度；默认 12。"/>
+                            <TextBox x:Name="NgramMapK4vNBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="ngram-map-k4v 查找长度；默认 12。"/>
+                            <TextBlock Text="size-m" Style="{StaticResource Label}" ToolTip="ngram-map-k4v 草稿长度；默认 48。"/>
+                            <TextBox x:Name="NgramMapK4vMBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="ngram-map-k4v 草稿长度；默认 48。"/>
+                            <TextBlock Text="min-hits" Style="{StaticResource Label}" ToolTip="ngram-map-k4v 最少命中次数；默认 1。"/>
+                            <TextBox x:Name="NgramMapK4vHitsBox" Style="{StaticResource Input}"
+                                     ToolTip="ngram-map-k4v 最少命中次数；默认 1。"/>
+                        </StackPanel>
+
+                        <CheckBox x:Name="NgramModCheck" Content="ngram-mod" Style="{StaticResource DarkCheck}"
+                                  Margin="0,0,0,4" Checked="NgramType_Changed" Unchecked="NgramType_Changed"
+                                  ToolTip="共享哈希池的 n-gram 投机；所有 slot 共用，默认参数 n-match 24 / n-min 48 / n-max 64。"/>
+                        <StackPanel x:Name="NgramModPanel" Visibility="Collapsed" Margin="12,0,0,8">
+                            <TextBlock Text="n-match" Style="{StaticResource Label}" ToolTip="ngram-mod 查找长度；默认 24。"/>
+                            <TextBox x:Name="NgramModMatchBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="ngram-mod 查找长度；默认 24。"/>
+                            <TextBlock Text="n-min" Style="{StaticResource Label}" ToolTip="ngram-mod 最少草稿 token；默认 48。"/>
+                            <TextBox x:Name="NgramModMinBox" Style="{StaticResource Input}" Margin="0,0,0,4"
+                                     ToolTip="ngram-mod 最少草稿 token；默认 48。"/>
+                            <TextBlock Text="n-max" Style="{StaticResource Label}" ToolTip="ngram-mod 最多草稿 token；默认 64。"/>
+                            <TextBox x:Name="NgramModMaxBox" Style="{StaticResource Input}"
+                                     ToolTip="ngram-mod 最多草稿 token；默认 64。"/>
+                        </StackPanel>
+
+                        <CheckBox x:Name="NgramCacheCheck" Content="ngram-cache" Style="{StaticResource DarkCheck}"
+                                  Margin="0,0,0,6" Checked="NgramType_Changed" Unchecked="NgramType_Changed"
+                                  ToolTip="n-gram cache lookup；无额外参数。"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0">
+                        <Button x:Name="AdvancedRawToggle" Content="▶ 专家参数"
+                                CommandParameter="专家参数" Tag="AdvancedRawPanel"
+                                Style="{StaticResource GroupToggle}" Click="GroupToggle_Click"/>
+                        <StackPanel x:Name="AdvancedRawPanel" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource CardSub}" TextWrapping="Wrap" Margin="0,4,0,6"
+                                       Text="每行 key = value，只用于填写上方没有专用控件的参数。保存和启动前会按当前 llama-server 的 --help 校验；结构键、重复键、未知键会被拒绝。"/>
+                            <TextBox x:Name="RawPresetBox" Style="{StaticResource Input}" Height="96"
+                                     AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas"
+                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                     ToolTip="每行 key = value；保存时按当前 llama-server 支持列表校验，未知键或结构键会被拒绝。"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="取消" Style="{StaticResource GhostButton}" Click="Cancel_Click" Margin="0,0,10,0"/>
+            <Button x:Name="SaveButton" Content="保存" Style="{StaticResource PrimaryButton}" Click="Ok_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

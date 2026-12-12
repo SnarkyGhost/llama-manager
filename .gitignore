@@ -1,0 +1,50 @@
+# 构建缓存
+src/obj/
+src/bin/
+obj/
+bin/
+.vs/
+*.user
+*.suo
+
+# 根目录编译产物（发布包由 release 提供）
+/LlamaManager.exe
+/LlamaManager.dll
+/LlamaManager.pdb
+/LlamaManager.deps.json
+/LlamaManager.runtimeconfig.json
+*.pdb
+
+# 运行时日志
+logs/
+
+# 模型文件：保留 README，不提交 GGUF
+/models/*
+!/models/README.MD
+
+# llama.cpp 运行时：保留 README，不提交二进制
+/deps/llama.cpp/*
+!/deps/llama.cpp/README.MD
+
+# 运行库安装包：保留 README
+/runtime/*.exe
+/runtime/*.msi
+/runtime/*.zip
+
+# 用户配置与备份
+/config/profiles/
+/config/active-profiles.json
+/config/models.ini
+/config/*.bak
+/config/*.corrupt-*
+
+# 发布产物
+/release/*.zip
+/release/*.7z
+/release/*.tar.gz
+/release/stage/
+/release/single/
+
+# 其它
+.DS_Store
+Thumbs.db

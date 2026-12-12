@@ -1,0 +1,45 @@
+<Window x:Class="LlamaManager.CloseConfirmWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="关闭 llama-manager" Height="300" Width="460"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="{DynamicResource PanelBrush}"
+        Foreground="{DynamicResource TextBrush}">
+
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="要关闭 llama-manager 吗？" FontSize="17" FontWeight="SemiBold"/>
+            <TextBlock Text="程序仍在后台运行，可从右下角托盘图标重新打开。"
+                       Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="0,18,0,0" VerticalAlignment="Top">
+            <RadioButton x:Name="RadioTray" GroupName="CloseAction" Content="隐藏到后台，继续在托盘运行"
+                         Foreground="{DynamicResource TextBrush}" FontSize="13" Margin="0,0,0,10" IsChecked="True"/>
+            <RadioButton x:Name="RadioExit" GroupName="CloseAction" Content="退出程序"
+                         Foreground="{DynamicResource TextBrush}" FontSize="13"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2">
+            <CheckBox x:Name="CheckNeverAsk" Content="不再提示"
+                      Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,14"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnCancel" Content="取消" Width="90" Height="34" Margin="0,0,10,0"
+                        Background="Transparent" BorderBrush="#2E3237" BorderThickness="1"
+                        Foreground="{DynamicResource TextBrush}" Cursor="Hand" Click="Cancel_Click"/>
+                <Button x:Name="BtnOk" Content="确定" Width="90" Height="34"
+                        Background="#E6A046" BorderBrush="#E6A046" BorderThickness="1"
+                        Foreground="#1A1408" FontWeight="SemiBold" Cursor="Hand" Click="Ok_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>
