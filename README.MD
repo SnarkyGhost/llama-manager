@@ -2,7 +2,7 @@
 
 **作者：SnarkyGhost**
 
-`llama-manager` 是一个面向本地大模型玩家的 `llama.cpp / llama-server` 图形化管理与参数调优工具。
+`llama-manager` 是一个面向本地大模型玩家的 `llama.cpp / llama-server` GUI 图形化管理与参数调优工具。
 
 本人是本地大模型与 `llama.cpp` 爱好者，开发这个工具，是为了给 `llama-server` 的参数提供一个真正人机友好的管理界面：不用每天翻 `--help`、不用手写 INI，也能把 Dense / MOE、投机解码、显存卸载、上下文、采样和调试参数系统地管起来。
 
