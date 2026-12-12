@@ -10,6 +10,31 @@
 
 > 当前项目主要由作者一人维护。欢迎 Issue、PR、参数查证、真实硬件测试和使用反馈。
 
+**官方 GitHub：** <https://github.com/SnarkyGhost/llama-manager>
+
+---
+
+## 关键词与适用场景
+
+```text
+llama.cpp / llama-server / GGUF
+QwenPaw-Flash-9B / Qwen3.5-9B
+Qwen4-35B-A3B / MOE / Dense
+无限制版 / 消融版
+MTP / Draft / N-gram / 投机解码
+VRAM / RAM / GPU / token/s
+Windows 图形化管理 / 参数调优
+```
+
+如果你正在找：
+
+- 一个不用手写 INI 的 `llama-server` 管理器
+- 能把 llama.cpp 参数解释清楚的桌面工具
+- Qwen 系列 Dense / MOE 模型的部署与调参入口
+- 能实际观察 VRAM、RAM、GPU 和 token/s 的本地工具
+
+这个项目就是为你准备的。
+
 ---
 
 ## 项目定位
@@ -94,6 +119,11 @@
 
 ## 目录结构
 
+> **请严格按照下面的目录结构建立目录。**  
+> 程序按程序根目录的相对路径查找 `config`、`models`、`deps/llama.cpp`，  
+> 目录层级不对时，即使文件存在也可能无法加载。  
+> 发布包解压后，请不要随意移动 `LlamaManager.exe`、`config`、`models`、`deps` 的相对位置。
+
 ```text
 llama-manager/
 ├─ src/                      源代码与资源
@@ -102,7 +132,7 @@ llama-manager/
 │  └─ default.json           默认配置
 ├─ models/                   GGUF 模型目录
 ├─ deps/
-│  └─ llama.cpp/             llama.cpp 运行时
+│  └─ llama.cpp/             llama.cpp 运行时（自行下载）
 ├─ runtime/                  运行库下载说明
 ├─ release/                  发布包
 ├─ LlamaManager.exe          主程序
@@ -110,15 +140,16 @@ llama-manager/
 └─ 其他运行文件
 ```
 
-配置、模型、运行时均使用程序目录下的相对路径，方便整个目录搬移。
+配置、模型、运行时均使用程序目录下的相对路径，方便整个目录搬移。  
+**目录结构本身就是程序约定的一部分。**
 
 ---
 
 ## 快速开始
 
 1. 解压发布包。
-2. 确认 `deps/llama.cpp/llama-server.exe` 存在。
-3. 将 GGUF 模型放入 `models/`。
+2. 从官方 llama.cpp Releases 下载运行时，按 `deps/llama.cpp/README.MD` 放入 `deps/llama.cpp/`。
+3. 将 GGUF 模型放入 `models/` 对应子目录。
 4. 启动 `LlamaManager.exe`。
 5. 在设置页指定模型路径、上下文、GPU 层数等参数。
 6. 保存后启动服务。
@@ -126,6 +157,28 @@ llama-manager/
 
 `release` 中的单文件版本通常不需要额外安装 .NET Runtime。  
 如果使用源码构建或框架依赖版本，请参考 `runtime/README.MD`。
+
+---
+
+## 发布包内容
+
+Release 包只包含：
+
+```text
+LlamaManager.exe
+config/
+deps/llama.cpp/README.MD
+models/README.MD
+```
+
+不再内置 `llama.cpp` 二进制、模型文件和运行库安装包。
+
+请按说明自行从官方下载：
+
+- llama.cpp：`deps/llama.cpp/README.MD`
+- 模型：`models/README.MD`
+
+这样主包保持较小，用户也能选择适合自己的 CPU / CUDA / Vulkan / ROCm 运行时。
 
 ---
 
@@ -198,6 +251,13 @@ GPU：RTX 4080 Laptop 12GB
 - 欢迎提交 Issue、PR、参数资料、测试结果和使用反馈
 - 代码、参数注册表、Dense / MOE 路径、Profile / active 状态均有持续整理
 - 文档与功能会随版本继续补充
+
+“独木难成林。”  
+这个项目目前靠一个人维护，但本地模型生态需要更多人一起测试、查证和开发。  
+无论你是会 C#、熟悉 llama.cpp、能测试模型，还是只愿意提一个 Issue，都欢迎加入。
+
+“互联网的精神是开放和共享。”  
+本项目会坚持免费开源，也希望通过开放协作，为社区提供更多可用的本地模型工具。
 
 ---
 
